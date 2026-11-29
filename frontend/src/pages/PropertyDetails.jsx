@@ -32,7 +32,7 @@ function PropertyDetails() {
     setError("");
     try {
       await post("/saved", { propertyId: id });
-      setInfo("Property saved");
+      setInfo("Property saved to your list");
     } catch (err) {
       setError(err.message);
     }
@@ -52,60 +52,124 @@ function PropertyDetails() {
   };
 
   if (!property) {
-    return error ? <p className="error">{error}</p> : <p>Loading...</p>;
+    return error ? <p className="error">{error}</p> : <div className="empty">Loading...</div>;
   }
 
   const isTenant = user && user.role === "tenant";
 
   return (
     <div>
-      <h2>{property.title}</h2>
-      {property.image && <img src={property.image} alt={property.title} width="300" />}
-      <p>{property.description}</p>
-      <p>Location: {property.location}</p>
-      <p>Type: {property.type}</p>
-      <p>Rent: Rs {property.rent} per month</p>
-      <p>Bedrooms: {property.bedrooms}</p>
-      <p>Amenities: {property.amenities.length > 0 ? property.amenities.join(", ") : "None listed"}</p>
-      <p>Owner: {property.owner?.name}</p>
-      <p>Status: {property.available ? "Available" : "Not available"}</p>
+      <Link to="/">&larr; Back to all properties</Link>
 
-      {!user && (
-        <p>
-          <Link to="/login">Login</Link> as a tenant to save this property or contact the owner.
-        </p>
-      )}
+      <div className="details-layout" style={{ marginTop: 12 }}>
+        <div className="card">
+          {property.image && (
+            <img className="detail-image" src={property.image} alt={property.title} />
+          )}
+          <h1>{property.title}</h1>
+          <p className="location" style={{ color: "var(--muted)" }}>
+            {property.location}
+          </p>
+          <p>{property.description}</p>
 
-      {isTenant && property.status === "approved" && property.available && (
-        <div>
-          <button onClick={saveProperty}>Save Property</button>
-
-          <h3>Contact the Owner</h3>
-          <form onSubmit={sendEnquiry}>
-            <div>
-              <label>I want to</label>
-              <select name="type" value={form.type} onChange={handleChange}>
-                <option value="enquiry">Ask a question</option>
-                <option value="visit">Request a visit</option>
-              </select>
+          <div className="details-meta">
+            <div className="meta-box">
+              <p className="meta-label">Type</p>
+              <p className="meta-value">
+                {property.type.charAt(0).toUpperCase() + property.type.slice(1)}
+              </p>
             </div>
-            {form.type === "visit" && (
-              <div>
-                <label>Visit date</label>
-                <input type="date" name="visitDate" value={form.visitDate} onChange={handleChange} />
-              </div>
-            )}
-            <div>
-              <label>Message</label>
-              <textarea name="message" rows="3" value={form.message} onChange={handleChange} />
+            <div className="meta-box">
+              <p className="meta-label">Bedrooms</p>
+              <p className="meta-value">{property.bedrooms}</p>
             </div>
-            <button type="submit">Send</button>
-          </form>
+            <div className="meta-box">
+              <p className="meta-label">Owner</p>
+              <p className="meta-value">{property.owner?.name}</p>
+            </div>
+            <div className="meta-box">
+              <p className="meta-label">Availability</p>
+              <p className="meta-value">
+                {property.available ? "Available" : "Not available"}
+              </p>
+            </div>
+          </div>
+
+          {property.amenities && property.amenities.length > 0 && (
+            <>
+              <h3>Amenities</h3>
+              <ul className="amenities">
+                {property.amenities.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
-      )}
 
-      {info && <p className="success">{info}</p>}
-      {error && <p className="error">{error}</p>}
+        <div className="card enquiry-panel">
+          <p className="rent">
+            Rs {property.rent} <small>/ month</small>
+          </p>
+          <p className="location" style={{ color: "var(--muted)" }}>
+            {property.location}
+          </p>
+
+          {!user && (
+            <p>
+              <Link to="/login">Login</Link> as a tenant to save this property or
+              contact the owner.
+            </p>
+          )}
+
+          {isTenant && property.status === "approved" && property.available && (
+            <>
+              <button className="btn-outline" onClick={saveProperty} style={{ width: "100%", marginBottom: 16 }}>
+                Save Property
+              </button>
+
+              <h3>Contact the Owner</h3>
+              <form onSubmit={sendEnquiry}>
+                <div className="form-row">
+                  <label htmlFor="enq-type">I want to</label>
+                  <select id="enq-type" name="type" value={form.type} onChange={handleChange}>
+                    <option value="enquiry">Ask a question</option>
+                    <option value="visit">Request a visit</option>
+                  </select>
+                </div>
+                {form.type === "visit" && (
+                  <div className="form-row">
+                    <label htmlFor="enq-date">Visit date</label>
+                    <input
+                      type="date"
+                      id="enq-date"
+                      name="visitDate"
+                      value={form.visitDate}
+                      onChange={handleChange}
+                    />
+                  </div>
+                )}
+                <div className="form-row">
+                  <label htmlFor="enq-message">Message</label>
+                  <textarea
+                    id="enq-message"
+                    name="message"
+                    rows="3"
+                    value={form.message}
+                    onChange={handleChange}
+                  />
+                </div>
+                <button type="submit" style={{ width: "100%" }}>
+                  Send
+                </button>
+              </form>
+            </>
+          )}
+
+          {info && <p className="success">{info}</p>}
+          {error && <p className="error">{error}</p>}
+        </div>
+      </div>
     </div>
   );
 }

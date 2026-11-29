@@ -32,30 +32,91 @@ function OwnerDashboard() {
     }
   };
 
+  const pendingCount = properties.filter((p) => p.status === "pending").length;
+
   return (
     <div>
+      <div className="page-header">
+        <div>
+          <h1>Owner Dashboard</h1>
+          <p className="subtitle">Manage your listings and answer tenants.</p>
+        </div>
+        <Link className="btn" to="/add">
+          + Add Property
+        </Link>
+      </div>
+
       {error && <p className="error">{error}</p>}
 
-      <h2>My Properties</h2>
-      {properties.length === 0 && <p>You have not added any property yet.</p>}
-      {properties.map((p) => (
-        <div className="card" key={p._id}>
-          <h3>{p.title}</h3>
-          <p>
-            {p.location} | Rs {p.rent} | {p.type} | {p.bedrooms} bedrooms
-          </p>
-          <p>
-            Approval: {p.status} | {p.available ? "Available" : "Not available"}
-          </p>
-          <Link to={"/edit/" + p._id}>Edit</Link>{" "}
-          <button onClick={() => deleteProperty(p._id)}>Delete</button>
+      <div className="stats-row">
+        <div className="stat-card">
+          <p className="stat-value">{properties.length}</p>
+          <p className="stat-label">My listings</p>
         </div>
-      ))}
+        <div className="stat-card">
+          <p className="stat-value">{pendingCount}</p>
+          <p className="stat-label">Awaiting approval</p>
+        </div>
+        <div className="stat-card">
+          <p className="stat-value">
+            {enquiries.filter((e) => e.status === "pending").length}
+          </p>
+          <p className="stat-label">Unanswered enquiries</p>
+        </div>
+      </div>
 
-      <h2>Enquiries and Visit Requests</h2>
-      {enquiries.length === 0 && <p>Nothing received yet.</p>}
+      <h2 className="section-title">My Properties</h2>
+      {properties.length === 0 && (
+        <div className="empty">
+          You have not added any property yet.{" "}
+          <Link to="/add">Add your first listing</Link>.
+        </div>
+      )}
+      <div className="property-grid">
+        {properties.map((p) => (
+          <div className="card property-card" key={p._id}>
+            {p.image && <img src={p.image} alt={p.title} />}
+            <div className="property-body">
+              <div className="card-actions" style={{ paddingTop: 0 }}>
+                <span className={"badge badge-" + p.status}>{p.status}</span>
+                <span
+                  className={
+                    "badge " + (p.available ? "badge-available" : "badge-rejected")
+                  }
+                >
+                  {p.available ? "Available" : "Not available"}
+                </span>
+              </div>
+              <h3>{p.title}</h3>
+              <p className="location">{p.location}</p>
+              <p className="rent">
+                Rs {p.rent} <small>/ month</small>
+              </p>
+              <p className="location">
+                {p.type} &middot; {p.bedrooms}{" "}
+                {p.bedrooms === 1 ? "bedroom" : "bedrooms"}
+              </p>
+              <div className="card-actions">
+                <Link className="btn-outline" to={"/edit/" + p._id}>
+                  Edit
+                </Link>
+                <button className="btn-danger" onClick={() => deleteProperty(p._id)}>
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="section-title">Enquiries and Visit Requests</h2>
+      {enquiries.length === 0 && (
+        <div className="empty">Nothing received yet.</div>
+      )}
       {enquiries.map((e) => (
-        <OwnerEnquiryCard key={e._id} enquiry={e} onDone={loadData} />
+        <div key={e._id} style={{ marginBottom: 14 }}>
+          <OwnerEnquiryCard enquiry={e} onDone={loadData} />
+        </div>
       ))}
     </div>
   );

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { post } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -25,20 +25,36 @@ function Login() {
   };
 
   return (
-    <div>
-      <h2>Login</h2>
+    <div className="card auth-card">
+      <h1>Welcome back</h1>
+      <p className="subtitle">Log in to manage your listings, saved homes and enquiries.</p>
       {error && <p className="error">{error}</p>}
       <form onSubmit={handleSubmit}>
-        <div>
-          <label>Email</label>
-          <input type="email" name="email" value={form.email} onChange={handleChange} />
+        <div className="form-row">
+          <label htmlFor="login-email">Email</label>
+          <input
+            type="email"
+            id="login-email"
+            name="email"
+            value={form.email}
+            onChange={handleChange}
+          />
         </div>
-        <div>
-          <label>Password</label>
-          <input type="password" name="password" value={form.password} onChange={handleChange} />
+        <div className="form-row">
+          <label htmlFor="login-password">Password</label>
+          <input
+            type="password"
+            id="login-password"
+            name="password"
+            value={form.password}
+            onChange={handleChange}
+          />
         </div>
         <button type="submit">Login</button>
       </form>
+      <p className="auth-switch">
+        New to RentEasy? <Link to="/register">Create an account</Link>
+      </p>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { get, post } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import PropertyCard from "../components/PropertyCard.jsx";
@@ -17,15 +18,19 @@ function Home() {
   });
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const loadProperties = async () => {
+    setLoading(true);
     try {
       const query = new URLSearchParams(filters).toString();
       const data = await get("/properties?" + query);
       setProperties(data);
+      setError("");
     } catch (err) {
       setError(err.message);
     }
+    setLoading(false);
   };
 
   useEffect(() => {
@@ -46,7 +51,7 @@ function Home() {
     setError("");
     try {
       await post("/saved", { propertyId: id });
-      setMessage("Property saved");
+      setMessage("Property saved to your list");
     } catch (err) {
       setError(err.message);
     }
@@ -54,45 +59,135 @@ function Home() {
 
   return (
     <div>
-      <h2>Available Properties</h2>
+      {!user && (
+        <section className="hero">
+          <h1>Find your next home, the easy way</h1>
+          <p>
+            Verified listings from local owners. Search by area, budget and
+            bedrooms, save your favourites and request a visit in a few clicks.
+          </p>
+          <div>
+            <Link className="btn btn-light" to="/register">
+              Get started as a tenant
+            </Link>
+            <Link className="btn btn-ghost-light" to="/register">
+              List your property
+            </Link>
+          </div>
+        </section>
+      )}
 
-      <form className="filters" onSubmit={handleSearch}>
-        <input name="location" placeholder="Location" value={filters.location} onChange={handleChange} />
-        <select name="type" value={filters.type} onChange={handleChange}>
-          <option value="">All types</option>
-          <option value="apartment">Apartment</option>
-          <option value="house">House</option>
-          <option value="villa">Villa</option>
-          <option value="room">Room</option>
-          <option value="pg">PG</option>
-        </select>
-        <input type="number" name="minRent" placeholder="Min rent" value={filters.minRent} onChange={handleChange} />
-        <input type="number" name="maxRent" placeholder="Max rent" value={filters.maxRent} onChange={handleChange} />
-        <input type="number" name="minBedrooms" placeholder="Min bedrooms" value={filters.minBedrooms} onChange={handleChange} />
-        <input type="number" name="maxBedrooms" placeholder="Max bedrooms" value={filters.maxBedrooms} onChange={handleChange} />
-        <select name="sort" value={filters.sort} onChange={handleChange}>
-          <option value="newest">Newest first</option>
-          <option value="rentAsc">Rent: low to high</option>
-          <option value="rentDesc">Rent: high to low</option>
-          <option value="bedrooms">Most bedrooms</option>
-        </select>
-        <button type="submit">Search</button>
-      </form>
+      <div className="filter-bar">
+        <form onSubmit={handleSearch}>
+          <div className="field">
+            <label htmlFor="f-location">Location</label>
+            <input
+              id="f-location"
+              name="location"
+              placeholder="Any area"
+              value={filters.location}
+              onChange={handleChange}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="f-type">Type</label>
+            <select id="f-type" name="type" value={filters.type} onChange={handleChange}>
+              <option value="">All types</option>
+              <option value="apartment">Apartment</option>
+              <option value="house">House</option>
+              <option value="villa">Villa</option>
+              <option value="room">Room</option>
+              <option value="pg">PG</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="f-minrent">Min rent</label>
+            <input
+              type="number"
+              id="f-minrent"
+              name="minRent"
+              placeholder="0"
+              value={filters.minRent}
+              onChange={handleChange}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="f-maxrent">Max rent</label>
+            <input
+              type="number"
+              id="f-maxrent"
+              name="maxRent"
+              placeholder="Any"
+              value={filters.maxRent}
+              onChange={handleChange}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="f-minbed">Min bedrooms</label>
+            <input
+              type="number"
+              id="f-minbed"
+              name="minBedrooms"
+              placeholder="Any"
+              value={filters.minBedrooms}
+              onChange={handleChange}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="f-maxbed">Max bedrooms</label>
+            <input
+              type="number"
+              id="f-maxbed"
+              name="maxBedrooms"
+              placeholder="Any"
+              value={filters.maxBedrooms}
+              onChange={handleChange}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="f-sort">Sort by</label>
+            <select id="f-sort" name="sort" value={filters.sort} onChange={handleChange}>
+              <option value="newest">Newest first</option>
+              <option value="rentAsc">Rent: low to high</option>
+              <option value="rentDesc">Rent: high to low</option>
+              <option value="bedrooms">Most bedrooms</option>
+            </select>
+          </div>
+          <button type="submit">Search</button>
+        </form>
+      </div>
+
+      <div className="page-header">
+        <div>
+          <h1>Available Properties</h1>
+          <p className="subtitle">
+            {loading
+              ? "Loading listings..."
+              : properties.length + (properties.length === 1 ? " listing found" : " listings found")}
+          </p>
+        </div>
+      </div>
 
       {message && <p className="success">{message}</p>}
       {error && <p className="error">{error}</p>}
 
-      {properties.length === 0 && <p>No properties found.</p>}
+      {!loading && properties.length === 0 && (
+        <div className="empty">
+          No properties match your search. Try widening the filters.
+        </div>
+      )}
 
-      {properties.map((p) => (
-        <PropertyCard key={p._id} property={p}>
-          {user && user.role === "tenant" && (
-            <p>
-              <button onClick={() => saveProperty(p._id)}>Save</button>
-            </p>
-          )}
-        </PropertyCard>
-      ))}
+      <div className="property-grid">
+        {properties.map((p) => (
+          <PropertyCard key={p._id} property={p}>
+            {user && user.role === "tenant" && (
+              <button className="btn-outline" onClick={() => saveProperty(p._id)}>
+                Save
+              </button>
+            )}
+          </PropertyCard>
+        ))}
+      </div>
     </div>
   );
 }

@@ -64,6 +64,9 @@ function App() {
             />
           </Routes>
         </div>
+        <footer className="footer">
+          RentEasy &mdash; a MERN capstone project, K.R. Mangalam University
+        </footer>
       </BrowserRouter>
     </AuthProvider>
   );

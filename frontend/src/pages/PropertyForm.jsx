@@ -70,62 +70,105 @@ function PropertyForm() {
 
   return (
     <div>
-      <h2>{id ? "Edit Property" : "Add Property"}</h2>
-      {!id && <p>New listings are visible to tenants after the admin approves them.</p>}
-      {error && <p className="error">{error}</p>}
-      <form onSubmit={handleSubmit}>
+      <div className="page-header">
         <div>
-          <label>Title</label>
-          <input name="title" value={form.title} onChange={handleChange} />
+          <h1>{id ? "Edit Property" : "Add a Property"}</h1>
+          {!id && (
+            <p className="subtitle">
+              New listings stay pending until the admin approves them.
+            </p>
+          )}
         </div>
-        <div>
-          <label>Description</label>
-          <textarea name="description" rows="3" value={form.description} onChange={handleChange} />
-        </div>
-        <div>
-          <label>Location (area)</label>
-          <input name="location" value={form.location} onChange={handleChange} />
-        </div>
-        <div>
-          <label>Type</label>
-          <select name="type" value={form.type} onChange={handleChange}>
-            <option value="apartment">Apartment</option>
-            <option value="house">House</option>
-            <option value="villa">Villa</option>
-            <option value="room">Room</option>
-            <option value="pg">PG</option>
-          </select>
-        </div>
-        <div>
-          <label>Rent per month</label>
-          <input type="number" name="rent" value={form.rent} onChange={handleChange} />
-        </div>
-        <div>
-          <label>Bedrooms</label>
-          <input type="number" name="bedrooms" value={form.bedrooms} onChange={handleChange} />
-        </div>
-        <div>
-          <label>Amenities (separate with commas)</label>
-          <input name="amenities" value={form.amenities} onChange={handleChange} />
-        </div>
-        <div>
-          <label>Image URL</label>
-          <input name="image" value={form.image} onChange={handleChange} />
-        </div>
-        {id && (
-          <div>
-            <label>
-              <input
-                type="checkbox"
-                checked={form.available}
-                onChange={(e) => setForm({ ...form, available: e.target.checked })}
-              />
-              Available for rent
-            </label>
+      </div>
+
+      <div className="card form-card">
+        {error && <p className="error">{error}</p>}
+        <form onSubmit={handleSubmit}>
+          <div className="form-row">
+            <label htmlFor="pf-title">Title</label>
+            <input id="pf-title" name="title" value={form.title} onChange={handleChange} />
           </div>
-        )}
-        <button type="submit">Save</button>
-      </form>
+          <div className="form-row">
+            <label htmlFor="pf-desc">Description</label>
+            <textarea
+              id="pf-desc"
+              name="description"
+              rows="3"
+              value={form.description}
+              onChange={handleChange}
+            />
+          </div>
+          <div className="form-grid">
+            <div className="form-row">
+              <label htmlFor="pf-location">Location (area)</label>
+              <input
+                id="pf-location"
+                name="location"
+                value={form.location}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="form-row">
+              <label htmlFor="pf-type">Type</label>
+              <select id="pf-type" name="type" value={form.type} onChange={handleChange}>
+                <option value="apartment">Apartment</option>
+                <option value="house">House</option>
+                <option value="villa">Villa</option>
+                <option value="room">Room</option>
+                <option value="pg">PG</option>
+              </select>
+            </div>
+            <div className="form-row">
+              <label htmlFor="pf-rent">Rent per month (Rs)</label>
+              <input
+                type="number"
+                id="pf-rent"
+                name="rent"
+                value={form.rent}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="form-row">
+              <label htmlFor="pf-bed">Bedrooms</label>
+              <input
+                type="number"
+                id="pf-bed"
+                name="bedrooms"
+                value={form.bedrooms}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+          <div className="form-row">
+            <label htmlFor="pf-amen">Amenities (separate with commas)</label>
+            <input
+              id="pf-amen"
+              name="amenities"
+              placeholder="Parking, Lift, Wi-Fi"
+              value={form.amenities}
+              onChange={handleChange}
+            />
+          </div>
+          <div className="form-row">
+            <label htmlFor="pf-image">Image URL</label>
+            <input id="pf-image" name="image" value={form.image} onChange={handleChange} />
+          </div>
+          {id && (
+            <div className="form-row">
+              <label className="checkbox-label" htmlFor="pf-avail">
+                <input
+                  type="checkbox"
+                  id="pf-avail"
+                  checked={form.available}
+                  onChange={(e) => setForm({ ...form, available: e.target.checked })}
+                />
+                Available for rent
+              </label>
+            </div>
+          )}
+          <button type="submit">{id ? "Save changes" : "Submit for approval"}</button>
+        </form>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { post } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -25,31 +25,52 @@ function Register() {
   };
 
   return (
-    <div>
-      <h2>Register</h2>
+    <div className="card auth-card">
+      <h1>Create your account</h1>
+      <p className="subtitle">
+        Join as a tenant to find a home, or as an owner to list yours.
+      </p>
       {error && <p className="error">{error}</p>}
       <form onSubmit={handleSubmit}>
-        <div>
-          <label>Name</label>
-          <input name="name" value={form.name} onChange={handleChange} />
+        <div className="form-row">
+          <label htmlFor="reg-name">Name</label>
+          <input id="reg-name" name="name" value={form.name} onChange={handleChange} />
         </div>
-        <div>
-          <label>Email</label>
-          <input type="email" name="email" value={form.email} onChange={handleChange} />
+        <div className="form-row">
+          <label htmlFor="reg-email">Email</label>
+          <input
+            type="email"
+            id="reg-email"
+            name="email"
+            value={form.email}
+            onChange={handleChange}
+          />
         </div>
-        <div>
-          <label>Password</label>
-          <input type="password" name="password" value={form.password} onChange={handleChange} />
+        <div className="form-row">
+          <label htmlFor="reg-password">Password</label>
+          <input
+            type="password"
+            id="reg-password"
+            name="password"
+            value={form.password}
+            onChange={handleChange}
+          />
         </div>
-        <div>
-          <label>I am a</label>
-          <select name="role" value={form.role} onChange={handleChange}>
-            <option value="tenant">Tenant</option>
-            <option value="owner">Owner</option>
+        <div className="form-row">
+          <label htmlFor="reg-role">I am a</label>
+          <select id="reg-role" name="role" value={form.role} onChange={handleChange}>
+            <option value="tenant">Tenant - looking for a place</option>
+            <option value="owner">Owner - listing a place</option>
           </select>
         </div>
         <button type="submit">Register</button>
       </form>
+      <p className="auth-switch">
+        Already have an account? <Link to="/login">Log in</Link>
+      </p>
+      <p className="auth-switch">
+        Admin accounts are created by the seed script, not here.
+      </p>
     </div>
   );
 }

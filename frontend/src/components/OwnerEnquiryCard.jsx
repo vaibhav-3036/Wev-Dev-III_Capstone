@@ -16,20 +16,29 @@ function OwnerEnquiryCard({ enquiry, onDone }) {
 
   return (
     <div className="card">
-      <h3>{enquiry.property?.title}</h3>
+      <div className="page-header">
+        <h3>{enquiry.property?.title}</h3>
+        <span className={"badge " + (enquiry.type === "visit" ? "badge-visit" : "badge-enquiry")}>
+          {enquiry.type === "visit" ? "Visit request" : "Enquiry"}
+        </span>
+      </div>
       <p>
-        From: {enquiry.tenant?.name} ({enquiry.tenant?.email})
+        From: <strong>{enquiry.tenant?.name}</strong> ({enquiry.tenant?.email})
       </p>
-      <p>Type: {enquiry.type === "visit" ? "Visit request" : "Enquiry"}</p>
       {enquiry.visitDate && (
-        <p>Visit date: {new Date(enquiry.visitDate).toLocaleDateString()}</p>
+        <p>Preferred visit date: {new Date(enquiry.visitDate).toLocaleDateString()}</p>
       )}
       <p>Message: {enquiry.message}</p>
-      <p>Status: {enquiry.status}</p>
-      {enquiry.reply && <p>Your reply: {enquiry.reply}</p>}
+      <p>
+        Status: <span className={"badge badge-" + enquiry.status}>{enquiry.status}</span>
+      </p>
+      {enquiry.reply && (
+        <p className="success">Your reply: {enquiry.reply}</p>
+      )}
 
       {enquiry.status === "pending" && (
-        <div>
+        <div className="form-row">
+          <label>Your reply</label>
           <textarea
             rows="2"
             placeholder="Write a reply"
@@ -37,12 +46,18 @@ function OwnerEnquiryCard({ enquiry, onDone }) {
             onChange={(e) => setReply(e.target.value)}
           />
           {enquiry.type === "visit" ? (
-            <div>
-              <button onClick={() => send("accepted")}>Accept</button>{" "}
-              <button onClick={() => send("declined")}>Decline</button>
+            <div className="card-actions">
+              <button className="btn-success" onClick={() => send("accepted")}>
+                Accept visit
+              </button>
+              <button className="btn-danger" onClick={() => send("declined")}>
+                Decline visit
+              </button>
             </div>
           ) : (
-            <button onClick={() => send("replied")}>Send Reply</button>
+            <div className="card-actions">
+              <button onClick={() => send("replied")}>Send Reply</button>
+            </div>
           )}
         </div>
       )}

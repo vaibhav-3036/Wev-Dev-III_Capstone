@@ -28,47 +28,109 @@ function AdminDashboard() {
     }
   };
 
+  const totalListings = areaRent.reduce((sum, a) => sum + a.totalProperties, 0);
+  const overallAverage =
+    totalListings > 0
+      ? Math.round(
+          areaRent.reduce((sum, a) => sum + a.averageRent * a.totalProperties, 0) /
+            totalListings
+        )
+      : 0;
+
   return (
     <div>
+      <div className="page-header">
+        <div>
+          <h1>Admin Dashboard</h1>
+          <p className="subtitle">
+            Review new listings before they go live and watch rent trends by area.
+          </p>
+        </div>
+      </div>
+
       {error && <p className="error">{error}</p>}
 
-      <h2>Listings Waiting for Approval</h2>
-      {pending.length === 0 && <p>No pending listings.</p>}
-      {pending.map((p) => (
-        <div className="card" key={p._id}>
-          <h3>{p.title}</h3>
-          <p>
-            {p.location} | Rs {p.rent} | {p.type} | {p.bedrooms} bedrooms
-          </p>
-          <p>{p.description}</p>
-          <p>Owner: {p.owner?.name} ({p.owner?.email})</p>
-          <button onClick={() => changeStatus(p._id, "approved")}>Approve</button>{" "}
-          <button onClick={() => changeStatus(p._id, "rejected")}>Reject</button>
+      <div className="stats-row">
+        <div className="stat-card">
+          <p className="stat-value">{pending.length}</p>
+          <p className="stat-label">Pending approval</p>
         </div>
-      ))}
+        <div className="stat-card">
+          <p className="stat-value">{totalListings}</p>
+          <p className="stat-label">Approved listings</p>
+        </div>
+        <div className="stat-card">
+          <p className="stat-value">{areaRent.length}</p>
+          <p className="stat-label">Areas covered</p>
+        </div>
+        <div className="stat-card">
+          <p className="stat-value">{overallAverage}</p>
+          <p className="stat-label">Avg rent (Rs)</p>
+        </div>
+      </div>
 
-      <h2>Average Rent by Area</h2>
+      <h2 className="section-title">Listings Waiting for Approval</h2>
+      {pending.length === 0 && (
+        <div className="empty">No pending listings. Everything has been reviewed.</div>
+      )}
+      <div className="property-grid">
+        {pending.map((p) => (
+          <div className="card property-card" key={p._id}>
+            {p.image && <img src={p.image} alt={p.title} />}
+            <div className="property-body">
+              <div>
+                <span className="badge badge-pending">Pending</span>
+              </div>
+              <h3>{p.title}</h3>
+              <p className="location">{p.location}</p>
+              <p className="rent">
+                Rs {p.rent} <small>/ month</small>
+              </p>
+              <p className="location">
+                {p.type} &middot; {p.bedrooms}{" "}
+                {p.bedrooms === 1 ? "bedroom" : "bedrooms"}
+              </p>
+              <p style={{ fontSize: "0.9rem" }}>{p.description}</p>
+              <p className="location">
+                Owner: {p.owner?.name} ({p.owner?.email})
+              </p>
+              <div className="card-actions">
+                <button className="btn-success" onClick={() => changeStatus(p._id, "approved")}>
+                  Approve
+                </button>
+                <button className="btn-danger" onClick={() => changeStatus(p._id, "rejected")}>
+                  Reject
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="section-title">Average Rent by Area</h2>
       {areaRent.length === 0 ? (
-        <p>No approved properties yet.</p>
+        <div className="empty">No approved properties yet.</div>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Area</th>
-              <th>Average rent (Rs)</th>
-              <th>Properties</th>
-            </tr>
-          </thead>
-          <tbody>
-            {areaRent.map((a) => (
-              <tr key={a.location}>
-                <td>{a.location}</td>
-                <td>{a.averageRent}</td>
-                <td>{a.totalProperties}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Average rent (Rs)</th>
+                <th>Properties</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {areaRent.map((a) => (
+                <tr key={a.location}>
+                  <td>{a.location}</td>
+                  <td>{a.averageRent}</td>
+                  <td>{a.totalProperties}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
