@@ -1,4 +1,5 @@
-const BASE = "http://localhost:5000/api";
+const API_ORIGIN = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const BASE = `${API_ORIGIN.replace(/\/$/, "")}/api`;
 
 const refreshAccessToken = async () => {
   const res = await fetch(BASE + "/auth/refresh", {
