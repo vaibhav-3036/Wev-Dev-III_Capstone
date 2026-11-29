@@ -1,0 +1,84 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  color: #000;
+  background: #fff;
+}
+
+nav {
+  display: flex;
+  gap: 15px;
+  padding: 10px 20px;
+  border-bottom: 1px solid #000;
+}
+
+nav a {
+  color: #000;
+}
+
+nav button {
+  margin-left: auto;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.card {
+  border: 1px solid #000;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.card img {
+  max-width: 200px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+form div {
+  margin-bottom: 10px;
+}
+
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+input[type="checkbox"] {
+  display: inline;
+  width: auto;
+}
+
+.filters input,
+.filters select {
+  display: inline;
+  width: 150px;
+  margin: 0 8px 8px 0;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+td,
+th {
+  border: 1px solid #000;
+  padding: 5px 10px;
+  text-align: left;
+}
+
+.error {
+  color: red;
+}
+
+.success {
+  color: green;
+}
