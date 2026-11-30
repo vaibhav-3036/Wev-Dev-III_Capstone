@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { get, del } from "../api.js";
 import PropertyCard from "../components/PropertyCard.jsx";
+import QuickActions from "../components/QuickActions.jsx";
 
 function TenantDashboard() {
   const [saved, setSaved] = useState([]);
@@ -40,6 +41,31 @@ function TenantDashboard() {
 
       {error && <p className="error">{error}</p>}
 
+      <QuickActions
+        actions={[
+          {
+            icon: "⌕",
+            label: "Browse homes",
+            description: "Explore available rentals",
+            to: "/"
+          },
+          {
+            icon: "♡",
+            label: "Saved homes",
+            description: "Return to your favourites",
+            count: saved.length,
+            to: "#saved-properties"
+          },
+          {
+            icon: "✉",
+            label: "My enquiries",
+            description: "Check owner replies",
+            count: enquiries.length,
+            to: "#my-enquiries"
+          }
+        ]}
+      />
+
       <div className="stats-row">
         <div className="stat-card">
           <p className="stat-value">{saved.length}</p>
@@ -57,7 +83,9 @@ function TenantDashboard() {
         </div>
       </div>
 
-      <h2 className="section-title">Saved Properties</h2>
+      <h2 className="section-title" id="saved-properties">
+        Saved Properties
+      </h2>
       {saved.length === 0 && (
         <div className="empty">
           You have not saved any property yet.{" "}
@@ -74,7 +102,9 @@ function TenantDashboard() {
         ))}
       </div>
 
-      <h2 className="section-title">My Enquiries and Visit Requests</h2>
+      <h2 className="section-title" id="my-enquiries">
+        My Enquiries and Visit Requests
+      </h2>
       {enquiries.length === 0 && (
         <div className="empty">Nothing sent yet. Open a property to contact its owner.</div>
       )}

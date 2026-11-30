@@ -61,18 +61,25 @@ function Home() {
     <div>
       {!user && (
         <section className="hero">
+          <p className="hero-eyebrow">RENTEASY · FIND YOUR PLACE</p>
           <h1>Find your next home, the easy way</h1>
           <p>
             Verified listings from local owners. Search by area, budget and
             bedrooms, save your favourites and request a visit in a few clicks.
           </p>
-          <div>
+          <div className="hero-actions">
             <Link className="btn btn-light" to="/register">
               Get started as a tenant
             </Link>
             <Link className="btn btn-ghost-light" to="/register">
               List your property
             </Link>
+          </div>
+          <div className="hero-highlights">
+            <span>
+              <strong>5</strong> home types
+            </span>
+            <span>Search by area, budget and bedrooms</span>
           </div>
         </section>
       )}

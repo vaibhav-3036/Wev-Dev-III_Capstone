@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 
 function Navbar() {
@@ -16,9 +16,13 @@ function Navbar() {
         Rent<span>Easy</span>
       </Link>
       <div className="nav-links">
-        <Link to="/">Browse</Link>
-        {user && <Link to={"/" + user.role}>Dashboard</Link>}
-        {user && user.role === "owner" && <Link to="/add">Add Property</Link>}
+        <NavLink to="/" end>
+          Browse
+        </NavLink>
+        {user && <NavLink to={"/" + user.role}>Dashboard</NavLink>}
+        {user && user.role === "owner" && (
+          <NavLink to="/add">Add Property</NavLink>
+        )}
       </div>
       <div className="nav-links spacer">
         {user && (

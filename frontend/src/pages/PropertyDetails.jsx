@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { get, post } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import PropertyImage from "../components/PropertyImage.jsx";
 
 function PropertyDetails() {
   const { id } = useParams();
@@ -63,9 +64,12 @@ function PropertyDetails() {
 
       <div className="details-layout" style={{ marginTop: 12 }}>
         <div className="card">
-          {property.image && (
-            <img className="detail-image" src={property.image} alt={property.title} />
-          )}
+          <PropertyImage
+            src={property.image}
+            alt={property.title}
+            type={property.type}
+            variant="detail-image"
+          />
           <h1>{property.title}</h1>
           <p className="location" style={{ color: "var(--muted)" }}>
             {property.location}

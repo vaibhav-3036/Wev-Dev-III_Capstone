@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { get, put } from "../api.js";
+import QuickActions from "../components/QuickActions.jsx";
+import PropertyImage from "../components/PropertyImage.jsx";
 
 function AdminDashboard() {
   const [pending, setPending] = useState([]);
@@ -50,6 +52,30 @@ function AdminDashboard() {
 
       {error && <p className="error">{error}</p>}
 
+      <QuickActions
+        actions={[
+          {
+            icon: "✓",
+            label: "Review listings",
+            description: "Approve or reject new properties",
+            count: pending.length,
+            to: "#pending-listings"
+          },
+          {
+            icon: "↗",
+            label: "Rent trends",
+            description: "Compare average rent by area",
+            to: "#rent-trends"
+          },
+          {
+            icon: "⌂",
+            label: "Browse marketplace",
+            description: "See the public listing experience",
+            to: "/"
+          }
+        ]}
+      />
+
       <div className="stats-row">
         <div className="stat-card">
           <p className="stat-value">{pending.length}</p>
@@ -69,14 +95,16 @@ function AdminDashboard() {
         </div>
       </div>
 
-      <h2 className="section-title">Listings Waiting for Approval</h2>
+      <h2 className="section-title" id="pending-listings">
+        Listings Waiting for Approval
+      </h2>
       {pending.length === 0 && (
         <div className="empty">No pending listings. Everything has been reviewed.</div>
       )}
       <div className="property-grid">
         {pending.map((p) => (
           <div className="card property-card" key={p._id}>
-            {p.image && <img src={p.image} alt={p.title} />}
+            <PropertyImage src={p.image} alt={p.title} type={p.type} />
             <div className="property-body">
               <div>
                 <span className="badge badge-pending">Pending</span>
@@ -107,7 +135,9 @@ function AdminDashboard() {
         ))}
       </div>
 
-      <h2 className="section-title">Average Rent by Area</h2>
+      <h2 className="section-title" id="rent-trends">
+        Average Rent by Area
+      </h2>
       {areaRent.length === 0 ? (
         <div className="empty">No approved properties yet.</div>
       ) : (

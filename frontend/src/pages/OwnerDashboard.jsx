@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { get, del } from "../api.js";
 import OwnerEnquiryCard from "../components/OwnerEnquiryCard.jsx";
+import QuickActions from "../components/QuickActions.jsx";
+import PropertyImage from "../components/PropertyImage.jsx";
 
 function OwnerDashboard() {
   const [properties, setProperties] = useState([]);
@@ -33,6 +35,7 @@ function OwnerDashboard() {
   };
 
   const pendingCount = properties.filter((p) => p.status === "pending").length;
+  const unansweredCount = enquiries.filter((e) => e.status === "pending").length;
 
   return (
     <div>
@@ -47,6 +50,31 @@ function OwnerDashboard() {
       </div>
 
       {error && <p className="error">{error}</p>}
+
+      <QuickActions
+        actions={[
+          {
+            icon: "+",
+            label: "Add a listing",
+            description: "Share a property for review",
+            to: "/add"
+          },
+          {
+            icon: "⌂",
+            label: "My properties",
+            description: "Edit availability or details",
+            count: properties.length,
+            to: "#my-properties"
+          },
+          {
+            icon: "✉",
+            label: "Tenant enquiries",
+            description: "Reply to new messages",
+            count: unansweredCount,
+            to: "#owner-enquiries"
+          }
+        ]}
+      />
 
       <div className="stats-row">
         <div className="stat-card">
@@ -65,7 +93,9 @@ function OwnerDashboard() {
         </div>
       </div>
 
-      <h2 className="section-title">My Properties</h2>
+      <h2 className="section-title" id="my-properties">
+        My Properties
+      </h2>
       {properties.length === 0 && (
         <div className="empty">
           You have not added any property yet.{" "}
@@ -75,7 +105,7 @@ function OwnerDashboard() {
       <div className="property-grid">
         {properties.map((p) => (
           <div className="card property-card" key={p._id}>
-            {p.image && <img src={p.image} alt={p.title} />}
+            <PropertyImage src={p.image} alt={p.title} type={p.type} />
             <div className="property-body">
               <div className="card-actions" style={{ paddingTop: 0 }}>
                 <span className={"badge badge-" + p.status}>{p.status}</span>
@@ -109,7 +139,9 @@ function OwnerDashboard() {
         ))}
       </div>
 
-      <h2 className="section-title">Enquiries and Visit Requests</h2>
+      <h2 className="section-title" id="owner-enquiries">
+        Enquiries and Visit Requests
+      </h2>
       {enquiries.length === 0 && (
         <div className="empty">Nothing received yet.</div>
       )}

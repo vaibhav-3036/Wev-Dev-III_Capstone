@@ -1,11 +1,10 @@
 import { Link } from "react-router-dom";
+import PropertyImage from "./PropertyImage.jsx";
 
 function PropertyCard({ property, children }) {
   return (
     <div className="card property-card">
-      {property.image && (
-        <img src={property.image} alt={property.title} />
-      )}
+      <PropertyImage src={property.image} alt={property.title} type={property.type} />
       <div className="property-body">
         <div>
           <span className={"badge badge-" + (property.available ? "available" : "rejected")}>
